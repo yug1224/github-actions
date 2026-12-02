@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   github-star-notifier:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: github-star-notifier
@@ -19,16 +19,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Install pnpm
-        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86
-      - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-        with:
-          node-version-file: '.node-version'
-          cache: 'pnpm'
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: ${{ github.workspace }}
+      - uses: ./.github/actions/setup-node-pnpm
       - name: Create directories
         run: mkdir -p data temp
       - name: Restore timestamp cache
@@ -39,7 +30,7 @@ jobs:
           key: github-star-notifier-timestamp-${{ github.run_id }}
           restore-keys: github-star-notifier-timestamp-
       - name: Install dotenvx
-        run: curl -sfS https://dotenvx.sh/install.sh | sh
+        run: curl -sfS https://dotenvx.sh/install.sh | sudo sh
       - name: Run notifier
         run: dotenvx run -- pnpm start
         env:

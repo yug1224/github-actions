@@ -5,6 +5,7 @@
 ## Dev environment tips
 
 - モノレポルートで `mise install && pnpm install` 済みであること
+- PDF 生成を使う場合は事前に `pnpm --filter link-insight-notifier exec playwright-core install chromium` を実行する
 - このディレクトリで `.env` を作成する
 - **DDD 未採用**: `src/` 直下のフラット構成を維持し、無理にレイヤー分割しない
 - 共通ユーティリティと要約プロンプト基盤は `@github-actions/shared`、Gemini SDK は `@google/genai` を使用する
@@ -27,7 +28,6 @@ dotenvx run -- pnpm start
 | `GOOGLE_AI_API_KEY`  | はい   | Google Gemini API キー（要約生成）    |
 | `GEMINI_MODEL`       | いいえ | デフォルト `gemini-flash-lite-latest` |
 | `WEBHOOK_URL`        | いいえ | X 投稿用 Webhook URL                  |
-| `CHROME_PATH`        | いいえ | PDF 生成用 Chrome 実行パス            |
 
 ## URL 種別による処理分岐
 
