@@ -1,6 +1,6 @@
 import * as AtprotoAPI from '@atproto/api';
 import type { BlueskyFormatterParams, BlueskyPostContent } from '../../types/index.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 const { RichText } = AtprotoAPI;
 
 export default async ({ agent, item }: BlueskyFormatterParams): Promise<BlueskyPostContent> => {

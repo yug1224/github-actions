@@ -11,16 +11,18 @@
     "deps:check": "node scripts/check-vite-plus-consistency.mjs",
     "smoke": "node scripts/smoke-runner.mjs",
     "test": "vp test",
+    "test:shared": "vp test --project shared",
     "test:github-star-notifier": "vp test --project github-star-notifier",
-    "test:rss-feed-notifier": "vp test --project rss-feed-notifier"
+    "test:rss-feed-notifier": "vp test --project rss-feed-notifier",
+    "test:link-insight-notifier": "vp test --project link-insight-notifier"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.2.0",
-    "@voidzero-dev/vite-plus-core": "0.2.2",
+    "@types/node": "^26.6.11",
+    "@voidzero-dev/vite-plus-core": "8.3.8001",
     "typescript": "7.0.2",
-    "vite-plus": "^0.2.2",
-    "vitest": "4.1.11"
+    "vite-plus": "^1.8.0",
+    "vitest": "5.1.1"
   },
   "packageManager": "pnpm@11.9.0"
 }

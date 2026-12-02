@@ -1,6 +1,11 @@
-import { abortable } from './utils/abortable.ts';
+import { abortable } from '@github-actions/shared/abortable';
+import { logger } from '@github-actions/shared/logger';
+import { retry } from '@github-actions/shared/retry';
 import * as AtprotoAPI from '@atproto/api';
 import { AtpAgent, type BlobRef, RichText } from '@atproto/api';
+
+const UPLOAD_MAX_RETRIES = 5;
+const UPLOAD_BASE_TIMEOUT_MS = 10_000;
 
 export default async ({
   agent,
@@ -21,46 +26,48 @@ export default async ({
 }) => {
   const thumb: BlobRef | undefined = await (async () => {
     if (!(image instanceof Uint8Array && typeof mimeType === 'string')) return;
-    console.log(JSON.stringify({ imageByteLength: image.byteLength, encoding: mimeType }, null, 2));
+    logger.debug('Bluesky 画像アップロードを開始します', {
+      imageByteLength: image.byteLength,
+      encoding: mimeType,
+    });
 
-    const uploadRetry = async (retryCount = 0): Promise<BlobRef | undefined> => {
-      try {
-        const c = new AbortController();
-        // 10秒でタイムアウト
-        const timer = setTimeout(
-          () => {
-            console.log('timeout to upload image');
-            return c.abort();
+    let attemptIndex = 0;
+    try {
+      return await retry(
+        async () => {
+          const timeoutMs = UPLOAD_BASE_TIMEOUT_MS * (attemptIndex + 1);
+          attemptIndex++;
+
+          const controller = new AbortController();
+          const timer = setTimeout(() => {
+            logger.warn('画像アップロードがタイムアウトしました', { timeoutMs });
+            controller.abort();
+          }, timeoutMs);
+
+          try {
+            const uploadedImage = await abortable(
+              agent.uploadBlob(image, {
+                encoding: mimeType,
+              }),
+              controller.signal,
+            );
+            logger.info('画像アップロードに成功しました');
+            return uploadedImage.data.blob;
+          } finally {
+            clearTimeout(timer);
+          }
+        },
+        {
+          maxRetries: UPLOAD_MAX_RETRIES,
+          onRetry: (error, attempt) => {
+            logger.warn('画像アップロードをリトライします', { attempt, error: String(error) });
           },
-          1000 * 10 * (retryCount + 1),
-        );
-
-        // 画像をアップロード
-        const uploadedImage = await abortable(
-          agent.uploadBlob(image, {
-            encoding: mimeType,
-          }),
-          c.signal,
-        );
-        console.log('Success uploadImage');
-        clearTimeout(timer);
-
-        // 投稿オブジェクトに画像を追加
-        return uploadedImage.data.blob;
-      } catch (e) {
-        console.error(e);
-
-        if (retryCount >= 5) {
-          console.log('Failed uploadImage');
-          return;
-        }
-
-        // リトライ処理
-        console.log(`Retry uploadImage`);
-        return await uploadRetry(retryCount + 1);
-      }
-    };
-    return await uploadRetry();
+        },
+      );
+    } catch (error) {
+      logger.error('画像アップロードに失敗したため画像なしで続行します', error);
+      return;
+    }
   })();
 
   const postObj: Partial<AtprotoAPI.AppBskyFeedPost.Record> & Omit<AtprotoAPI.AppBskyFeedPost.Record, 'createdAt'> = {
@@ -79,7 +86,7 @@ export default async ({
     langs: ['ja'],
   };
 
-  console.log('postObj', JSON.stringify(postObj, null, 2));
+  logger.debug('Bluesky 投稿データ', { postObj });
   await agent.post(postObj);
-  console.log('Success postBluesky');
+  logger.info('Bluesky への投稿に成功しました', { link });
 };

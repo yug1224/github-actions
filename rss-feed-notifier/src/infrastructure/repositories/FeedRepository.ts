@@ -10,8 +10,8 @@ import { FeedItem } from '../../domain/models/FeedItem.ts';
 import { Timestamp } from '../../domain/models/Timestamp.ts';
 import { Url } from '../../domain/models/Url.ts';
 import { RssFeedClient } from '../external/RssFeedClient.ts';
-import { logger } from '../../utils/logger.ts';
-import { FileNotFoundError } from '../../utils/errors.ts';
+import { logger } from '@github-actions/shared/logger';
+import { FileNotFoundError } from '@github-actions/shared/errors';
 import { FILE_PATHS } from '../../config/constants.ts';
 
 /**

@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { stat } from 'node:fs/promises';
 import * as path from 'node:path';
-import * as AtprotoAPI from '@atproto/api';
+import { AtpAgent } from '@atproto/api';
 import createBlueskyProps from './src/createBlueskyProps.ts';
 import createPDF from './src/createPDF.ts';
 import createPDFSummary from './src/createPDFSummary.ts';
@@ -33,9 +33,8 @@ try {
   }
 
   // Bluesky エージェントを初期化
-  const { BskyAgent } = AtprotoAPI;
   const service = 'https://bsky.social';
-  const agent = new BskyAgent({ service });
+  const agent = new AtpAgent({ service });
   const identifier = process.env['BLUESKY_IDENTIFIER'] || '';
   const password = process.env['BLUESKY_PASSWORD'] || '';
   await agent.login({ identifier, password });

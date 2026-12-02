@@ -1,26 +1,22 @@
 /**
- * AI要約生成クラス
+ * AI 要約生成クラス
  *
  * Google Gemini を使用して技術リポジトリの要約を生成する。
- * ルールベース検証とLLM検証の二段階で品質を担保し、
- * 不合格の場合はフィードバック付きで再生成する。
+ * 共通のルールベース検証を行い、不合格の場合はフィードバック付きで再生成する。
  */
 
 import { GoogleGenAI } from '@google/genai';
+import { logger } from '@github-actions/shared/logger';
+import { retry } from '@github-actions/shared/retry';
+import {
+  buildSummarySystemPrompt,
+  buildSummaryUserMessage,
+  SUMMARY_RULES,
+  validateSummaryFormat,
+} from '@github-actions/shared/summary-prompt';
+import { GEMINI_CONFIG, RETRY_CONFIG } from '../../config/constants.ts';
 import { Summary } from '../../domain/models/index.ts';
-import { GEMINI_CONFIG, RETRY_CONFIG, SUMMARY_RULES } from '../../config/constants.ts';
-import { retry } from '../../utils/retry.ts';
-import { logger } from '../../utils/logger.ts';
-import { validateSummaryFormat, type ValidationResult } from './validators/summaryValidator.ts';
-import { buildSummarySystemPrompt, buildSummaryUserMessage } from './prompts/summaryPromptBuilder.ts';
-import { buildValidationSystemPrompt, buildValidationUserMessage } from './prompts/validationPromptBuilder.ts';
 
-/**
- * AI要約生成クラス
- *
- * URLがある場合はurlContext/googleSearchツールでページ内容を参照し、
- * なければテキストコンテンツから要約を生成する。
- */
 export class SummaryGenerator {
   private readonly ai: GoogleGenAI;
   private readonly modelName: string;
@@ -31,11 +27,7 @@ export class SummaryGenerator {
   }
 
   /**
-   * テキストコンテンツから要約を生成する（検証付き）
-   *
-   * @param textContent - 要約対象のテキスト（空チェックに使用）
-   * @param url - 元のURL（存在する場合はLLMへの入力として優先される）
-   * @returns 生成された要約（Summary Value Object）。失敗時はnull
+   * テキストコンテンツと URL から要約を生成する（ルールベース検証付き）
    */
   async generate(textContent: string, url?: string): Promise<Summary | null> {
     if (!textContent || textContent.trim() === '') {
@@ -43,7 +35,11 @@ export class SummaryGenerator {
       return null;
     }
 
-    const userMessage = buildSummaryUserMessage(url, textContent);
+    const userMessage = buildSummaryUserMessage({
+      contentType: 'repository',
+      url,
+      textContent,
+    });
     const responseText = await this.generateWithValidation(userMessage, url);
 
     if (!responseText || responseText.trim() === '') {
@@ -59,14 +55,6 @@ export class SummaryGenerator {
     }
   }
 
-  /**
-   * 検証付きでサマリーを生成する（ループベースで再試行）
-   *
-   * 1. サマリーを生成
-   * 2. ルールベース検証（構造・句読点・文字数）
-   * 3. LLM検証（文末パターン・自然さ）
-   * 不合格の場合はフィードバックを付与して再生成する
-   */
   private async generateWithValidation(userMessage: string, url?: string): Promise<string> {
     let feedback: string | undefined;
     let lastSummary = '';
@@ -99,7 +87,7 @@ export class SummaryGenerator {
 
       if (!summaryText || summaryText.trim() === '') {
         logger.warn('AIが空の応答を返却');
-        return '';
+        return lastSummary;
       }
 
       lastSummary = summaryText;
@@ -116,19 +104,6 @@ export class SummaryGenerator {
       }
 
       logger.info('ルールベース検証に合格', { attempt, url });
-
-      const llmValidation = await this.validateWithLLM(summaryText);
-      if (!llmValidation.isValid) {
-        logger.warn('LLM検証に失敗', {
-          attempt,
-          errors: llmValidation.errors,
-          url,
-        });
-        feedback = llmValidation.errors.join('\n');
-        continue;
-      }
-
-      logger.info('LLM検証に合格', { attempt, url });
       return summaryText;
     }
 
@@ -136,9 +111,6 @@ export class SummaryGenerator {
     return lastSummary;
   }
 
-  /**
-   * サマリーを生成する（単発呼び出し、検証なし）
-   */
   private async generateSummaryText(userMessage: string, previousFeedback?: string): Promise<string> {
     const tools = [{ urlContext: {} }, { googleSearch: {} }];
 
@@ -149,7 +121,9 @@ export class SummaryGenerator {
       maxOutputTokens: GEMINI_CONFIG.MAX_OUTPUT_TOKENS,
       responseMimeType: GEMINI_CONFIG.RESPONSE_MIME_TYPE,
       tools,
-      systemInstruction: [{ text: buildSummarySystemPrompt(previousFeedback) }],
+      systemInstruction: [
+        { text: buildSummarySystemPrompt({ contentType: 'repository', feedback: previousFeedback }) },
+      ],
     };
 
     const contents = [{ role: 'user' as const, parts: [{ text: userMessage }] }];
@@ -161,46 +135,5 @@ export class SummaryGenerator {
     });
 
     return (result.text || '').trim();
-  }
-
-  /**
-   * LLMを使用してサマリーがルールに従っているか検証する
-   */
-  private async validateWithLLM(summary: string): Promise<ValidationResult> {
-    try {
-      const config = {
-        temperature: 0.1,
-        maxOutputTokens: 500,
-        responseMimeType: 'application/json' as const,
-        systemInstruction: [{ text: buildValidationSystemPrompt() }],
-      };
-
-      const contents = [
-        {
-          role: 'user' as const,
-          parts: [{ text: buildValidationUserMessage(summary) }],
-        },
-      ];
-
-      const result = await this.ai.models.generateContent({
-        model: this.modelName,
-        config,
-        contents,
-      });
-
-      const responseText = (result.text || '').trim();
-      logger.debug('LLM検証の応答', { responseText });
-
-      const parsed = JSON.parse(responseText);
-      return {
-        isValid: parsed.isValid === true,
-        errors: parsed.feedback ? [parsed.feedback] : [],
-      };
-    } catch (error) {
-      logger.warn('LLM検証に失敗、ルールベース検証の結果に委ねる', {
-        error: String(error),
-      });
-      return { isValid: true, errors: [] };
-    }
   }
 }

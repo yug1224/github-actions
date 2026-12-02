@@ -4,11 +4,11 @@
  * Bluesky APIへの投稿機能を提供
  */
 
-import { abortable } from '../../utils/abortable.ts';
+import { abortable } from '@github-actions/shared/abortable';
 import * as AtprotoAPI from '@atproto/api';
 import { AtpAgent, type BlobRef, RichText } from '@atproto/api';
-import { logger } from '../../utils/logger.ts';
-import { retry } from '../../utils/retry.ts';
+import { logger } from '@github-actions/shared/logger';
+import { retry } from '@github-actions/shared/retry';
 import { BLUESKY_LANGUAGE, RETRY_CONFIG } from '../../config/constants.ts';
 
 /**

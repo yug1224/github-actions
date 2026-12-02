@@ -1,5 +1,5 @@
 import type { WebhookFormatterParams, WebhookMessage } from '../../types/index.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 export default ({ item }: WebhookFormatterParams): WebhookMessage => {
   const title: string = (item.title?.value || '').trim();

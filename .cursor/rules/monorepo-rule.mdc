@@ -1,5 +1,5 @@
 ---
-description: モノレポ共通の開発ワークフロー（pnpm workspace, Vite+, lefthook）
+description: モノレポ共通の開発ワークフロー（正本は .agents/rules/monorepo.md）
 globs:
   - "package.json"
   - "pnpm-workspace.yaml"
@@ -11,25 +11,8 @@ alwaysApply: false
 
 このルールを適用したら、「Applied Monorepo Rule!」と出力してください。
 
-# モノレポ構成
+正本は `.agents/rules/monorepo.md` およびルート `AGENTS.md` です。
 
-pnpm workspace で 3 つの notifier パッケージを管理する。
-
-| パッケージ | Vitest project 名 |
-|-----------|-------------------|
-| github-star-notifier | `github-star-notifier` |
-| rss-feed-notifier | `rss-feed-notifier` |
-| link-insight-notifier | （Vitest project 未登録） |
-
-# 変更時のテスト
-
-- ルート変更・複数パッケージ変更: `pnpm run fmt:check && pnpm run lint:check && pnpm run type:check && pnpm run test`
-- github-star-notifier のみ: `pnpm run test:github-star-notifier`
-- rss-feed-notifier のみ: `pnpm run test:rss-feed-notifier`
-- link-insight-notifier のみ: `pnpm run type:check`（テスト未整備）
-
-# Git hooks（lefthook）
-
-- **pre-commit**: ステージ済みファイルに `pnpm run lint:fix` / `pnpm run fmt:fix` を実行
-
-詳細なコマンド一覧はルート `AGENTS.md` を参照すること。
+- pnpm workspace で 4 パッケージ（`packages/shared`, `github-star-notifier`, `rss-feed-notifier`, `link-insight-notifier`）を管理する
+- 全体検証: `pnpm run fmt:check && pnpm run lint:check && pnpm run type:check && pnpm run deps:check && pnpm run test && pnpm run smoke`
+- `vite-plus` 更新時は `pnpm-workspace.yaml` の `overrides.vite` とルート `package.json` の `@voidzero-dev/vite-plus-core` を同期し、`pnpm run deps:check && pnpm run smoke` を通す

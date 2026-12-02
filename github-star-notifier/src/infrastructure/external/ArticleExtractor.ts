@@ -4,7 +4,7 @@
 
 import { JSDOM } from 'jsdom';
 import { Readability } from '@mozilla/readability';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 /**
  * 指定されたURLから記事の本文を抽出する

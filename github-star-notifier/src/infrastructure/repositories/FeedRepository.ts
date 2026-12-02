@@ -9,7 +9,7 @@ import { dirname } from 'node:path';
 import type { FeedEntry } from '../../types/feedEntry.ts';
 import type { IFeedRepository } from '../../domain/repositories/index.ts';
 import fetchFeedItems from '../external/RssFeedClient.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 /**
  * 最終取得タイムスタンプが未設定（初回・キャッシュミス）かどうか

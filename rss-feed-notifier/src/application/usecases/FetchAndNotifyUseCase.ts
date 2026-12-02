@@ -13,7 +13,7 @@ import { Url } from '../../domain/models/Url.ts';
 import { FeedItem } from '../../domain/models/FeedItem.ts';
 import { OpenGraphData } from '../../domain/models/OpenGraphData.ts';
 import { Timestamp } from '../../domain/models/Timestamp.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 import { PROCESSING_TIME_BUDGET_MS } from '../../config/constants.ts';
 
 /**

@@ -2,6 +2,8 @@
  * アプリケーション全体で使用する定数定義
  */
 
+export { SUMMARY_RULES } from '@github-actions/shared/summary-prompt';
+
 // Bluesky関連
 export const BLUESKY_SERVICE_URL = 'https://bsky.social';
 
@@ -28,28 +30,11 @@ export const RETRY_CONFIG = {
 
 // Gemini AI設定
 export const GEMINI_CONFIG = {
-  TEMPERATURE: 1,
+  TEMPERATURE: 0.7,
   TOP_P: 0.95,
   TOP_K: 64,
   MAX_OUTPUT_TOKENS: 8192,
   RESPONSE_MIME_TYPE: 'text/plain',
-} as const;
-
-// サマリールール定義（Single Source of Truth）
-// プロンプト生成・ルールベース検証・LLM検証のすべてがここを参照する
-export const SUMMARY_RULES = {
-  MAX_LENGTH: 100,
-  MAX_VALIDATION_RETRIES: 3,
-  // カテゴリ別の文末パターン（プロンプトとバリデーションで共用）
-  FIRST_SENTENCE_ENDINGS: {
-    伝聞系: ['らしい', 'やつ', 'ツール'],
-    推測系: ['かも', 'っぽい', 'みたい'],
-    印象系: ['そう', '印象', 'ところ'],
-  },
-  SECOND_SENTENCE_ENDINGS: {
-    期待系: ['期待', '楽しみ', '試したい'],
-    感想系: ['良いな', 'かも', '気になる', '使えそう', '使えそうかな', '便利そう', '刺さりそうかも'],
-  },
 } as const;
 
 // User Agent

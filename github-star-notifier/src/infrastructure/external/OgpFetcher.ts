@@ -5,7 +5,7 @@
 import ogs from 'open-graph-scraper';
 import { OpenGraphData, Url } from '../../domain/models/index.ts';
 import { USER_AGENT } from '../../config/constants.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 /**
  * 指定されたURLからOGPデータを取得する

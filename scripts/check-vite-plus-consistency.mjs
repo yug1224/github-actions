@@ -6,8 +6,13 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(scriptDir, '..');
 
 const readJson = (path) => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
-
 const stripRange = (spec) => spec.replace(/^[\^~]/, '').trim();
+
+const extractCoreVersion = (aliasSpec) => {
+  if (typeof aliasSpec !== 'string') return undefined;
+  const match = aliasSpec.match(/npm:@voidzero-dev\/vite-plus-core@(\S+)/);
+  return match?.[1];
+};
 
 const errors = [];
 
@@ -30,13 +35,16 @@ if (!declaredOverride) {
   errors.push('pnpm-workspace.yaml の overrides.vite に vite-plus-core エイリアスが見つからない');
 }
 
-const installedVitePlus = readJson('node_modules/vite-plus/package.json').version;
+const installedVitePlusPkg = readJson('node_modules/vite-plus/package.json');
+const installedVitePlus = installedVitePlusPkg.version;
+const expectedCoreFromVitePlus = extractCoreVersion(installedVitePlusPkg.dependencies?.vite);
 const installedCore = readJson('node_modules/@voidzero-dev/vite-plus-core/package.json').version;
 
-if (installedVitePlus !== installedCore) {
+if (!expectedCoreFromVitePlus) {
+  errors.push(`vite-plus@${installedVitePlus} の dependencies.vite から vite-plus-core バージョンを特定できない`);
+} else if (expectedCoreFromVitePlus !== installedCore) {
   errors.push(
-    `インストール済みバージョン不整合: vite-plus@${installedVitePlus} と @voidzero-dev/vite-plus-core@${installedCore} が一致しない。` +
-      '両者は同一バージョンで揃える必要がある（ネイティブバインディングと JS 層の不整合を防ぐため）',
+    `インストール済みバージョン不整合: vite-plus@${installedVitePlus} は @voidzero-dev/vite-plus-core@${expectedCoreFromVitePlus} を要求しているが、実際は ${installedCore} が入っている`,
   );
 }
 
@@ -62,5 +70,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `vite-plus バージョン整合性 OK: vite-plus / @voidzero-dev/vite-plus-core / overrides.vite すべて ${installedCore}`,
+  `vite-plus バージョン整合性 OK: vite-plus@${installedVitePlus} → @voidzero-dev/vite-plus-core@${installedCore}（package.json / overrides.vite 一致）`,
 );

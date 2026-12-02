@@ -6,7 +6,7 @@
 
 import type { BlueskyPostData, INotificationRepository } from '../../domain/repositories/INotificationRepository.ts';
 import { BlueskyClient } from '../external/BlueskyClient.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 /**
  * 通知リポジトリ実装

@@ -7,9 +7,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import sharp from 'sharp';
-import { logger } from '../../utils/logger.ts';
-import { retry } from '../../utils/retry.ts';
-import { ImageProcessError, NetworkError } from '../../utils/errors.ts';
+import { logger } from '@github-actions/shared/logger';
+import { retry } from '@github-actions/shared/retry';
+import { ImageProcessError, NetworkError } from '@github-actions/shared/errors';
 import { FILE_PATHS, IMAGE_CONFIG, RETRY_CONFIG } from '../../config/constants.ts';
 
 /**

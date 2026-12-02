@@ -2,6 +2,8 @@
  * 環境変数の検証と取得
  */
 
+import { DEFAULT_GEMINI_MODEL } from '@github-actions/shared/summary-prompt';
+
 export interface EnvConfig {
   BLUESKY_IDENTIFIER: string;
   BLUESKY_PASSWORD: string;
@@ -38,7 +40,7 @@ export function validateAndGetEnv(): EnvConfig {
     BLUESKY_IDENTIFIER: process.env['BLUESKY_IDENTIFIER']!,
     BLUESKY_PASSWORD: process.env['BLUESKY_PASSWORD']!,
     GOOGLE_AI_API_KEY: process.env['GOOGLE_AI_API_KEY']!,
-    GEMINI_MODEL: process.env['GEMINI_MODEL'] || 'gemini-2.0-flash-lite',
+    GEMINI_MODEL: process.env['GEMINI_MODEL'] || DEFAULT_GEMINI_MODEL,
     RSS_URL: process.env['RSS_URL']!,
     WEBHOOK_URL: process.env['WEBHOOK_URL'],
   };

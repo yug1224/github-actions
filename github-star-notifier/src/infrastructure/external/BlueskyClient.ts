@@ -1,10 +1,10 @@
-import { abortable } from '../../utils/abortable.ts';
+import { abortable } from '@github-actions/shared/abortable';
 import * as AtprotoAPI from '@atproto/api';
 import type { BlobRef } from '@atproto/api';
 import type { PublishToBlueskyParams } from '../../types/index.ts';
 import { RETRY_CONFIG } from '../../config/constants.ts';
-import { retry } from '../../utils/retry.ts';
-import { logger } from '../../utils/logger.ts';
+import { retry } from '@github-actions/shared/retry';
+import { logger } from '@github-actions/shared/logger';
 
 export default async ({ agent, richText, title, link, mimeType, image }: PublishToBlueskyParams): Promise<void> => {
   const thumb = await (async (): Promise<BlobRef | undefined> => {

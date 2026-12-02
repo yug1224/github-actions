@@ -2,24 +2,31 @@
  * FetchAndNotifyUseCase のテスト
  */
 
-import { test, expect, vi } from 'vitest';
+import { test, expect } from 'vitest';
 import { FetchAndNotifyUseCase } from '../../../src/application/usecases/FetchAndNotifyUseCase.ts';
 import type {
   IContentRepository,
   IFeedRepository,
+  IImageRepository,
   INotificationRepository,
   ISummaryService,
 } from '../../../src/domain/repositories/index.ts';
 import { OpenGraphData, Summary, Url } from '../../../src/domain/models/index.ts';
 import type { FeedEntry } from '../../../src/types/feedEntry.ts';
+import type { ProcessedImageResult } from '../../../src/types/index.ts';
 import type { AtpAgent } from '@atproto/api';
 
-vi.mock('../../../src/infrastructure/external/ImageProcessor.ts', () => ({
-  default: vi.fn(async () => ({
-    mimeType: 'image/avif',
-    resizedImage: new Uint8Array([0]),
-  })),
-}));
+class MockImageRepository implements IImageRepository {
+  public processCalled = false;
+
+  processImage(_imageUrl: string, _timestamp: number): Promise<ProcessedImageResult> {
+    this.processCalled = true;
+    return Promise.resolve({
+      mimeType: 'image/avif',
+      resizedImage: new Uint8Array([0]),
+    });
+  }
+}
 
 /**
  * モックFeedRepository
@@ -136,8 +143,9 @@ test('FetchAndNotifyUseCase - フィード取得と通知が正常に完了す�
   const contentRepo = new MockContentRepository();
   const summaryService = new MockSummaryService();
   const notificationRepo = new MockNotificationRepository();
+  const imageRepo = new MockImageRepository();
 
-  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo);
+  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo, imageRepo);
 
   const mockAgent = createMockAgent();
   await useCase.execute('https://example.com/feed', mockAgent, undefined);
@@ -169,8 +177,9 @@ test('FetchAndNotifyUseCase - フィードが空の場合は何もしない', as
   const contentRepo = new MockContentRepository();
   const summaryService = new MockSummaryService();
   const notificationRepo = new MockNotificationRepository();
+  const imageRepo = new MockImageRepository();
 
-  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo);
+  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo, imageRepo);
 
   const mockAgent = createMockAgent();
   await useCase.execute('https://example.com/feed', mockAgent, undefined);
@@ -205,8 +214,9 @@ test('FetchAndNotifyUseCase - 処理時間予算に達した場合は打ち切�
   const contentRepo = new MockContentRepository();
   const summaryService = new MockSummaryService();
   const notificationRepo = new MockNotificationRepository();
+  const imageRepo = new MockImageRepository();
 
-  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo);
+  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo, imageRepo);
 
   const mockAgent = createMockAgent();
   // 予算0msで即座に打ち切り
@@ -253,8 +263,9 @@ test('FetchAndNotifyUseCase - 古い順に処理される', async () => {
   const contentRepo = new MockContentRepository();
   const summaryService = new MockSummaryService();
   const notificationRepo = new MockNotificationRepository();
+  const imageRepo = new MockImageRepository();
 
-  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo);
+  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo, imageRepo);
 
   const mockAgent = createMockAgent();
   await useCase.execute('https://example.com/feed', mockAgent, undefined);
@@ -313,8 +324,9 @@ test('FetchAndNotifyUseCase - 複数アイテム処理後に最大 published を
   const contentRepo = new MockContentRepository();
   const summaryService = new MockSummaryService();
   const notificationRepo = new MockNotificationRepository();
+  const imageRepo = new MockImageRepository();
 
-  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo);
+  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo, imageRepo);
 
   const mockAgent = createMockAgent();
   await useCase.execute('https://example.com/feed', mockAgent, undefined);
@@ -356,8 +368,9 @@ test('FetchAndNotifyUseCase - 既存タイムスタンプより小さい値は�
   const contentRepo = new MockContentRepository();
   const summaryService = new MockSummaryService();
   const notificationRepo = new MockNotificationRepository();
+  const imageRepo = new MockImageRepository();
 
-  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo);
+  const useCase = new FetchAndNotifyUseCase(feedRepo, contentRepo, summaryService, notificationRepo, imageRepo);
 
   const mockAgent = createMockAgent();
   await useCase.execute('https://example.com/feed', mockAgent, undefined);

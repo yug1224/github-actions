@@ -8,7 +8,7 @@ import type { IOpenGraphRepository } from '../../domain/repositories/IOpenGraphR
 import { OpenGraphData } from '../../domain/models/OpenGraphData.ts';
 import { Url } from '../../domain/models/Url.ts';
 import { OgpFetcher } from '../external/OgpFetcher.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 import * as path from 'node:path';
 
 /**

@@ -9,17 +9,19 @@
     "lint:fix": "pnpm --dir .. run lint:fix",
     "fmt:check": "pnpm --dir .. run fmt:check",
     "fmt:fix": "pnpm --dir .. run fmt:fix",
-    "type:check": "pnpm --dir .. run type:check"
+    "type:check": "pnpm --dir .. run type:check",
+    "test": "pnpm --dir .. exec vp test --project link-insight-notifier"
   },
   "dependencies": {
-    "@atproto/api": "^0.20.41",
-    "@google/generative-ai": "^0.24.1",
+    "@atproto/api": "^0.32.11",
+    "@github-actions/shared": "workspace:*",
+    "@google/genai": "^3.6.1",
     "@mozilla/readability": "^0.6.0",
-    "dotenv": "^17.4.2",
-    "jsdom": "^30.0.1",
-    "open-graph-scraper": "^6.12.0",
-    "puppeteer-core": "^25.8.0",
-    "sharp": "^0.35.3",
-    "unpdf": "^1.8.1"
+    "dotenv": "^18.0.10",
+    "jsdom": "^30.1.3",
+    "open-graph-scraper": "^6.13.0",
+    "puppeteer-core": "^25.19.0",
+    "sharp": "^0.35.6",
+    "unpdf": "^2.2.3"
   }
 }
