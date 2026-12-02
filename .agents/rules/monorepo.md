@@ -21,4 +21,4 @@ pnpm workspace で以下の 4 パッケージを管理する。
 
 ## Git hooks（lefthook）
 
-- `pre-commit` でステージ済みファイルに `pnpm run lint:fix` / `pnpm run fmt:fix` を自動実行する
+- `pre-commit` でステージ済みファイルに `lint:fix` → `fmt:fix`（再ステージ）を実行し、続いて `type:check` / `deps:check` / `test` / `smoke` を実行する

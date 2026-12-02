@@ -1,15 +1,53 @@
 # Lefthook Configuration
-# pre-commit: ステージ済みファイルの lint 自動修正 + フォーマット
-# 型チェック・テストは CI（fmt / lint / type / test）に委譲
+# pre-commit:
+#   1. ステージ済みファイルの自動修正・整形（lint:fix → fmt:fix を直列実行し再ステージ）
+#   2. 各種チェック（type:check / deps:check / test / smoke を並列実行）
+
+glob_matcher: doublestar
 
 pre-commit:
-  parallel: true
-  commands:
-    lint:
-      glob: '**/*.{ts,tsx}'
-      run: pnpm run lint:fix -- {staged_files}
+  piped: true
+  jobs:
+    - name: fix
+      group:
+        piped: true
+        jobs:
+          - name: lint
+            glob: '**/*.{ts,tsx}'
+            run: pnpm run lint:fix -- {staged_files}
+            stage_fixed: true
 
-    fmt:
-      glob: '**/*.{ts,tsx,js,jsx,json,jsonc,md,mdc,yml,yaml}'
-      run: pnpm run fmt:fix -- {staged_files}
-      stage_fixed: true
+          - name: fmt
+            glob: '**/*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,md,mdc,yml,yaml}'
+            run: pnpm run fmt:fix -- {staged_files}
+            stage_fixed: true
+
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: type
+            glob: '**/*.{ts,tsx}'
+            run: pnpm run type:check
+
+          - name: deps
+            glob:
+              - 'package.json'
+              - 'pnpm-workspace.yaml'
+              - 'pnpm-lock.yaml'
+              - 'scripts/check-vite-plus-consistency.mjs'
+            run: pnpm run deps:check
+
+          - name: test
+            glob: '**/*.{ts,tsx}'
+            run: pnpm run test
+
+          - name: smoke
+            glob:
+              - '**/*.{ts,tsx}'
+              - '**/package.json'
+              - 'pnpm-workspace.yaml'
+              - 'pnpm-lock.yaml'
+              - 'scripts/smoke-runner.mjs'
+              - 'scripts/run-module-runner.mjs'
+            run: pnpm run smoke

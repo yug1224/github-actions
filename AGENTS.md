@@ -41,7 +41,7 @@
 ## Testing instructions
 
 - CI 定義: `.github/workflows/ci.yml`（`fmt` / `lint` / `type` / `test` / `deps` / `smoke` の 6 並列 job）
-- コミット前: lefthook pre-commit がステージ済みファイルに `pnpm run lint:fix` / `pnpm run fmt:fix` を実行
+- コミット前: lefthook pre-commit が `lint:fix` → `fmt:fix`（自動修正・再ステージ）と各種チェック（`type:check` / `deps:check` / `test` / `smoke`）を実行
 - マージ前に `pnpm run fmt:check && pnpm run lint:check && pnpm run type:check && pnpm run deps:check && pnpm run test && pnpm run smoke` を通すこと
 - 単体テストの絞り込み: `pnpm exec vp test --project <project-name> -t "<test name>"`
 
