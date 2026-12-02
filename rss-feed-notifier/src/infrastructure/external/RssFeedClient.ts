@@ -5,8 +5,8 @@
  */
 
 import Parser from 'rss-parser';
-import { logger } from '../../utils/logger.ts';
-import { NetworkError } from '../../utils/errors.ts';
+import { logger } from '@github-actions/shared/logger';
+import { NetworkError } from '@github-actions/shared/errors';
 
 /**
  * RSSフィードのエントリ（外部ライブラリの型）

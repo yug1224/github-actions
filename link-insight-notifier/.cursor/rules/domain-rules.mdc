@@ -42,11 +42,13 @@ Link Insight Notifier は、任意 URL のコンテンツを要約し、Bluesky 
 | `src/createYouTubeSummary.ts` | YouTube URL から要約生成 |
 | `src/createPDF.ts` | Speaker Deck 等から PDF 生成（Puppeteer） |
 | `src/createPDFSummary.ts` | PDF から Gemini で要約生成 |
+| `src/geminiSummaryClient.ts` | `@google/genai` による共通要約生成・ルールベース検証 |
 | `src/createBlueskyProps.ts` | Bluesky 投稿用テキスト・カード構築 |
 | `src/resizeImage.ts` | OGP 画像のリサイズ |
 | `src/postBluesky.ts` | Bluesky API 投稿 |
 | `src/postWebhook.ts` | Webhook 送信 |
-| `src/utils/abortable.ts` | タイムアウト付き fetch ユーティリティ |
+
+※ タイムアウト・リトライ・ロガー・要約プロンプト共通基盤は `@github-actions/shared` を使用します。
 
 # コーディング規約
 
@@ -57,7 +59,7 @@ Link Insight Notifier は、任意 URL のコンテンツを要約し、Bluesky 
 
 # 外部サービス
 
-- Bluesky: `@atproto/api`
-- 要約: Google Gemini API（`@google/generative-ai`）
+- Bluesky: `@atproto/api`（`AtpAgent`）
+- 要約: Google Gemini API（`@google/genai`）
 - PDF 生成: Puppeteer（`CHROME_PATH` または channel `chrome`）
 - 本文抽出: `@mozilla/readability` + `jsdom`

@@ -9,6 +9,7 @@ import type { FeedEntry } from '../../types/feedEntry.ts';
 import type {
   IContentRepository,
   IFeedRepository,
+  IImageRepository,
   INotificationRepository,
   ISummaryService,
 } from '../../domain/repositories/index.ts';
@@ -16,9 +17,8 @@ import { Url } from '../../domain/models/index.ts';
 import type { FeedItem } from '../../types/index.ts';
 import formatBlueskyPost from '../formatters/BlueskyPostFormatter.ts';
 import formatWebhookMessage from '../formatters/WebhookMessageFormatter.ts';
-import processImage from '../../infrastructure/external/ImageProcessor.ts';
 import { PROCESSING_TIME_BUDGET_MS } from '../../config/constants.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 /**
  * フィード取得と通知のユースケース
@@ -29,6 +29,7 @@ export class FetchAndNotifyUseCase {
     private readonly contentRepo: IContentRepository,
     private readonly summaryService: ISummaryService,
     private readonly notificationRepo: INotificationRepository,
+    private readonly imageRepo: IImageRepository,
   ) {}
 
   /**
@@ -113,7 +114,7 @@ export class FetchAndNotifyUseCase {
         logger.debug('OGP image not found');
         return {};
       }
-      return await processImage(firstImage.url.toString(), timestamp);
+      return await this.imageRepo.processImage(firstImage.url.toString(), timestamp);
     })();
 
     // Bluesky投稿とWebhook投稿を並列実行

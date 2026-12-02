@@ -39,7 +39,7 @@ BLUESKY_PASSWORD=your-app-password
 
 # Google AI API（必須）
 GOOGLE_AI_API_KEY=your-google-ai-api-key
-GEMINI_MODEL=gemini-2.0-flash-lite
+GEMINI_MODEL=gemini-flash-lite-latest
 
 # GitHub RSS Feed URL（必須）
 RSS_URL=https://github.com/yourusername.atom

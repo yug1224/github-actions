@@ -1,4 +1,4 @@
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 export default async (text: string, webhookUrl?: string): Promise<void> => {
   if (!webhookUrl) {

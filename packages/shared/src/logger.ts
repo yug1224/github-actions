@@ -1,13 +1,11 @@
 /**
  * ロギングユーティリティ
  *
- * アプリケーション全体で一貫したログ出力を提供します。
+ * モノレポ全体で一貫した構造化ログ出力を提供する。
  */
 
-// ログレベルの型定義
 export type LogLevel = 'DEBUG' | 'INFO' | 'WARN' | 'ERROR';
 
-// ログメッセージの構造
 interface LogMessage {
   level: LogLevel;
   message: string;
@@ -15,21 +13,12 @@ interface LogMessage {
   timestamp: string;
 }
 
-/**
- * ログフォーマッター
- */
 function formatLog(msg: LogMessage): string {
   const contextStr = msg.context ? ` ${JSON.stringify(msg.context)}` : '';
   return `[${msg.timestamp}] ${msg.level}: ${msg.message}${contextStr}`;
 }
 
-/**
- * アプリケーションロガー
- */
 export class Logger {
-  /**
-   * デバッグレベルのログ出力
-   */
   debug(message: string, context?: Record<string, unknown>): void {
     const logMsg: LogMessage = {
       level: 'DEBUG',
@@ -40,9 +29,6 @@ export class Logger {
     console.debug(formatLog(logMsg));
   }
 
-  /**
-   * 情報レベルのログ出力
-   */
   info(message: string, context?: Record<string, unknown>): void {
     const logMsg: LogMessage = {
       level: 'INFO',
@@ -53,9 +39,6 @@ export class Logger {
     console.log(formatLog(logMsg));
   }
 
-  /**
-   * 警告レベルのログ出力
-   */
   warn(message: string, context?: Record<string, unknown>): void {
     const logMsg: LogMessage = {
       level: 'WARN',
@@ -66,9 +49,6 @@ export class Logger {
     console.warn(formatLog(logMsg));
   }
 
-  /**
-   * エラーレベルのログ出力
-   */
   error(message: string, error?: unknown, context?: Record<string, unknown>): void {
     const errorContext =
       error instanceof Error
@@ -85,5 +65,4 @@ export class Logger {
   }
 }
 
-// シングルトンインスタンス
 export const logger = new Logger();

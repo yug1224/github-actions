@@ -2,7 +2,7 @@ import { createWriteStream, writeFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import puppeteer, { type Browser } from 'puppeteer-core';
-import { abortable } from './utils/abortable.ts';
+import { abortable } from '@github-actions/shared/abortable';
 
 async function writeResponseBodyToFile(response: Response, path: string): Promise<void> {
   if (!response.body) return;

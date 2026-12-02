@@ -1,22 +1,22 @@
 /**
  * Blueskyエージェントの初期化
  */
-import { BskyAgent } from '@atproto/api';
+import { AtpAgent } from '@atproto/api';
 import { BLUESKY_SERVICE_URL } from '../config/constants.ts';
-import { logger } from '../utils/logger.ts';
-import { AuthError } from '../utils/errors.ts';
+import { logger } from '@github-actions/shared/logger';
+import { AuthError } from '@github-actions/shared/errors';
 
 /**
  * Blueskyエージェントを初期化してログインする
  *
  * @param identifier - Blueskyアカウント識別子
  * @param password - Blueskyパスワード
- * @returns 初期化済みのBskyAgent
+ * @returns 初期化済みのAtpAgent
  * @throws {AppError} 認証に失敗した場合
  */
-export async function initializeBlueskyAgent(identifier: string, password: string): Promise<BskyAgent> {
+export async function initializeBlueskyAgent(identifier: string, password: string): Promise<AtpAgent> {
   try {
-    const agent = new BskyAgent({ service: BLUESKY_SERVICE_URL });
+    const agent = new AtpAgent({ service: BLUESKY_SERVICE_URL });
     await agent.login({ identifier, password });
     logger.info('Blueskyにログインしました');
     return agent;

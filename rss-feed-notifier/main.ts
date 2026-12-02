@@ -6,7 +6,7 @@
 
 import 'dotenv/config';
 import { validateAndGetEnv } from './src/config/env.ts';
-import { logger } from './src/utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 import { initializeBlueskyAgent } from './src/infrastructure/bluesky.ts';
 import { createDependencies } from './src/infrastructure/dependencies.ts';
 import { FetchAndNotifyUseCase } from './src/application/usecases/index.ts';

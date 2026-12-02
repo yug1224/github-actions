@@ -8,7 +8,7 @@ import { AtpAgent, RichText } from '@atproto/api';
 import { FeedItem } from '../../domain/models/FeedItem.ts';
 import { OpenGraphData } from '../../domain/models/OpenGraphData.ts';
 import { TEXT_LIMITS } from '../../config/constants.ts';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 
 /** detectFacets が生成するファセットの最小型 */
 type AutoDetectedFacet = NonNullable<RichText['facets']>[number];

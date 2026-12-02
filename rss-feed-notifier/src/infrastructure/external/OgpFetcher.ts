@@ -7,7 +7,7 @@
 import { JSDOM } from 'jsdom';
 import ogs from 'open-graph-scraper';
 import { extractText } from 'unpdf';
-import { logger } from '../../utils/logger.ts';
+import { logger } from '@github-actions/shared/logger';
 import { USER_AGENT } from '../../config/constants.ts';
 
 /**

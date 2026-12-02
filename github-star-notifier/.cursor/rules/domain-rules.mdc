@@ -119,8 +119,8 @@ github-star-notifier/
 │   └── .timestamp
 │
 ├── main.ts                          # エントリーポイント
-├── deno.jsonc
-└── deno.lock
+├── package.json
+└── tsconfig.json
 ```
 
 # ビジネスルール
@@ -131,11 +131,12 @@ github-star-notifier/
 - フィルタリング: 最終取得時刻以降の新着記事のみ
 
 ## 要約生成
-- AI: Google Gemini（urlContext/googleSearchツール活用）
-- 文字数: 100文字以内（SUMMARY_RULES.MAX_LENGTH）
+- AI: Google Gemini（`@google/genai`、urlContext/googleSearch ツール＋抽出本文抜粋を併用）
+- ルール定義・プロンプト・検証の正本: `@github-actions/shared/summary-prompt`
+- 文字数: 130文字以内（`SUMMARY_RULES.MAX_LENGTH`）
 - 言語: 日本語
-- フォーマット: 二文構成（1文目: 事実・特徴、2文目: 感想・評価）
-- 検証: ルールベース検証 + LLM検証の二段階
+- フォーマット: 2行構成（1行目: 何をするものか、2行目: 使いどころ・所感。読点可・句点なし・空行なし）
+- 検証: ルールベース検証＋フィードバック再生成
 
 ## Bluesky投稿
 - 文字数制限: 300文字

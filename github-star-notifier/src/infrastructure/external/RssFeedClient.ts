@@ -5,8 +5,8 @@
 import Parser, { type Item } from 'rss-parser';
 import type { FeedEntry } from '../../types/feedEntry.ts';
 import { MAX_FEED_ITEMS, PATTERNS } from '../../config/constants.ts';
-import { logger } from '../../utils/logger.ts';
-import { NetworkError } from '../../utils/errors.ts';
+import { logger } from '@github-actions/shared/logger';
+import { NetworkError } from '@github-actions/shared/errors';
 
 const parser = new Parser();
 

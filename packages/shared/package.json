@@ -1,0 +1,16 @@
+{
+  "name": "@github-actions/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./abortable": "./src/abortable.ts",
+    "./errors": "./src/errors.ts",
+    "./logger": "./src/logger.ts",
+    "./retry": "./src/retry.ts",
+    "./summary-prompt": "./src/summaryPrompt.ts"
+  },
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vp test --project shared"
+  }
+}

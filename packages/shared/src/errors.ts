@@ -1,10 +1,7 @@
 /**
- * アプリケーション固有のエラークラス
+ * アプリケーション共通のエラークラス
  */
 
-/**
- * エラーコードの型定義
- */
 export type ErrorCode =
   | 'ENV_MISSING'
   | 'FILE_NOT_FOUND'
@@ -16,18 +13,7 @@ export type ErrorCode =
   | 'AUTH_ERROR'
   | 'UNKNOWN_ERROR';
 
-/**
- * アプリケーションエラークラス
- *
- * エラーコードとコンテキスト情報を含む拡張エラー
- */
 export class AppError extends Error {
-  /**
-   * @param message - エラーメッセージ
-   * @param code - エラーコード
-   * @param context - 追加のコンテキスト情報
-   * @param cause - 元のエラー（あれば）
-   */
   constructor(
     message: string,
     public code: ErrorCode,
@@ -41,9 +27,6 @@ export class AppError extends Error {
     }
   }
 
-  /**
-   * エラー情報を構造化されたオブジェクトとして返す
-   */
   toJSON(): Record<string, unknown> {
     return {
       name: this.name,
@@ -56,9 +39,6 @@ export class AppError extends Error {
   }
 }
 
-/**
- * ファイルが見つからないエラー
- */
 export class FileNotFoundError extends AppError {
   constructor(filePath: string, cause?: Error) {
     super(`ファイルが見つかりません: ${filePath}`, 'FILE_NOT_FOUND', { filePath }, cause);
@@ -66,9 +46,6 @@ export class FileNotFoundError extends AppError {
   }
 }
 
-/**
- * ネットワークエラー
- */
 export class NetworkError extends AppError {
   constructor(url: string, statusCode?: number, cause?: Error) {
     super(`ネットワークリクエストに失敗しました: ${url}`, 'NETWORK_ERROR', { url, statusCode }, cause);
@@ -76,9 +53,6 @@ export class NetworkError extends AppError {
   }
 }
 
-/**
- * 画像処理エラー
- */
 export class ImageProcessError extends AppError {
   constructor(message: string, context?: Record<string, unknown>, cause?: Error) {
     super(message, 'IMAGE_PROCESS_ERROR', context, cause);
@@ -86,9 +60,6 @@ export class ImageProcessError extends AppError {
   }
 }
 
-/**
- * アップロードエラー
- */
 export class UploadError extends AppError {
   constructor(message: string, context?: Record<string, unknown>, cause?: Error) {
     super(message, 'UPLOAD_ERROR', context, cause);
@@ -96,9 +67,6 @@ export class UploadError extends AppError {
   }
 }
 
-/**
- * 認証エラー
- */
 export class AuthError extends AppError {
   constructor(service: string, cause?: Error) {
     super(`${service}の認証に失敗しました`, 'AUTH_ERROR', { service }, cause);

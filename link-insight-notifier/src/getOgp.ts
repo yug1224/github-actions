@@ -31,9 +31,11 @@ export default async (url: string) => {
 
     // 文字コードがutf-8以外の場合はデコードし直す
     const charset =
-      ((doc.documentElement.querySelector('meta[http-equiv="content-type"]')?.getAttribute('content') || '')
-        .toLowerCase()
-        .match(/charset=(.*)/) || '')[1] ||
+      (
+        (doc.documentElement.querySelector('meta[http-equiv="content-type"]')?.getAttribute('content') || '')
+          .toLowerCase()
+          .match(/charset=(.*)/) || ''
+      )[1] ||
       (doc.documentElement.querySelector('meta[charset]')?.getAttribute('charset') || '').toLowerCase() ||
       'utf-8';
 

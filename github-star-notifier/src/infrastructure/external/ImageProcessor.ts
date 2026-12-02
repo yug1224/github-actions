@@ -1,8 +1,8 @@
 import sharp from 'sharp';
 import type { ProcessedImageResult } from '../../types/index.ts';
 import { IMAGE_CONFIG, RETRY_CONFIG } from '../../config/constants.ts';
-import { retry } from '../../utils/retry.ts';
-import { logger } from '../../utils/logger.ts';
+import { retry } from '@github-actions/shared/retry';
+import { logger } from '@github-actions/shared/logger';
 
 export default async (url: string, _timestamp: number): Promise<ProcessedImageResult> => {
   try {

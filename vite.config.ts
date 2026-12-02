@@ -23,6 +23,14 @@ export default defineConfig({
     projects: [
       {
         test: {
+          name: 'shared',
+          root: './packages/shared',
+          include: ['tests/**/*_test.ts', 'tests/**/*_test.tsx'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
           name: 'github-star-notifier',
           root: './github-star-notifier',
           include: ['tests/**/*_test.ts', 'tests/**/*_test.tsx'],
@@ -33,6 +41,14 @@ export default defineConfig({
         test: {
           name: 'rss-feed-notifier',
           root: './rss-feed-notifier',
+          include: ['tests/**/*_test.ts', 'tests/**/*_test.tsx'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
+          name: 'link-insight-notifier',
+          root: './link-insight-notifier',
           include: ['tests/**/*_test.ts', 'tests/**/*_test.tsx'],
           environment: 'node',
         },
