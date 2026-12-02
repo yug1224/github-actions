@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { retry, retryWithBackoff } from '../src/retry.ts';
+import { isRetryableApiError, retry, retryWithBackoff } from '../src/retry.ts';
 
 test('retry - 初回成功時はリトライしない', async () => {
   let count = 0;
@@ -63,4 +63,19 @@ test('retryWithBackoff - 短い遅延でリトライ成功する', async () => {
   );
   expect(result).toBe('ok');
   expect(count).toBe(2);
+});
+
+test('isRetryableApiError - 429 以外の 4xx はリトライ不可と判定する', () => {
+  expect(isRetryableApiError(Object.assign(new Error('bad request'), { status: 400 }))).toBe(false);
+  expect(isRetryableApiError(Object.assign(new Error('unauthorized'), { status: 401 }))).toBe(false);
+  expect(isRetryableApiError(Object.assign(new Error('forbidden'), { status: 403 }))).toBe(false);
+  expect(isRetryableApiError(Object.assign(new Error('not found'), { status: 404 }))).toBe(false);
+});
+
+test('isRetryableApiError - 429・5xx・status なしエラーはリトライ可能と判定する', () => {
+  expect(isRetryableApiError(Object.assign(new Error('rate limit'), { status: 429 }))).toBe(true);
+  expect(isRetryableApiError(Object.assign(new Error('internal error'), { status: 500 }))).toBe(true);
+  expect(isRetryableApiError(Object.assign(new Error('unavailable'), { status: 503 }))).toBe(true);
+  expect(isRetryableApiError(new Error('network error'))).toBe(true);
+  expect(isRetryableApiError('unknown')).toBe(true);
 });

@@ -6,10 +6,11 @@
 
 import { GoogleGenAI, type ContentListUnion } from '@google/genai';
 import { logger } from '@github-actions/shared/logger';
-import { retry } from '@github-actions/shared/retry';
+import { isRetryableApiError, retry } from '@github-actions/shared/retry';
 import {
   buildSummarySystemPrompt,
   buildSummaryUserMessage,
+  DEFAULT_GEMINI_API_VERSION,
   DEFAULT_GEMINI_MODEL,
   SUMMARY_RULES,
   validateSummaryFormat,
@@ -38,7 +39,7 @@ function getModelName(): string {
 
 function createDefaultClient(): { ai: GoogleGenAI; client: SummaryGenerationClient } {
   const apiKey = process.env['GOOGLE_AI_API_KEY'] || '';
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, apiVersion: DEFAULT_GEMINI_API_VERSION });
   const model = getModelName();
 
   const client: SummaryGenerationClient = {
@@ -76,6 +77,7 @@ export async function generateValidatedSummary(params: {
     const systemPrompt = buildSummarySystemPrompt({ contentType, feedback });
     const summaryText = await retry(() => client.generateText(contents, systemPrompt), {
       maxRetries: API_MAX_RETRIES,
+      shouldRetry: isRetryableApiError,
       onRetry: (error, retryAttempt) => {
         logger.warn('要約生成をリトライします（API エラー）', {
           contentType,
@@ -183,6 +185,7 @@ export async function generatePdfSummary(pdfPath: string): Promise<string> {
       }),
     {
       maxRetries: API_MAX_RETRIES,
+      shouldRetry: isRetryableApiError,
       onRetry: (error, retryAttempt) => {
         logger.warn('PDF アップロードをリトライします', { pdfPath, retryAttempt, error: String(error) });
       },
@@ -208,6 +211,7 @@ export async function generatePdfSummary(pdfPath: string): Promise<string> {
       await new Promise((resolve) => setTimeout(resolve, FILE_POLL_INTERVAL_MS));
       latest = await retry(() => ai.files.get({ name: fileName }), {
         maxRetries: API_MAX_RETRIES,
+        shouldRetry: isRetryableApiError,
         onRetry: (error, retryAttempt) => {
           logger.warn('PDF 状態確認をリトライします', { fileName, retryAttempt, error: String(error) });
         },

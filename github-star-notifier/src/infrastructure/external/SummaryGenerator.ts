@@ -7,10 +7,11 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { logger } from '@github-actions/shared/logger';
-import { retry } from '@github-actions/shared/retry';
+import { isRetryableApiError, retry } from '@github-actions/shared/retry';
 import {
   buildSummarySystemPrompt,
   buildSummaryUserMessage,
+  DEFAULT_GEMINI_API_VERSION,
   SUMMARY_RULES,
   validateSummaryFormat,
 } from '@github-actions/shared/summary-prompt';
@@ -22,7 +23,7 @@ export class SummaryGenerator {
   private readonly modelName: string;
 
   constructor(apiKey: string, modelName: string) {
-    this.ai = new GoogleGenAI({ apiKey });
+    this.ai = new GoogleGenAI({ apiKey, apiVersion: DEFAULT_GEMINI_API_VERSION });
     this.modelName = modelName;
   }
 
@@ -68,6 +69,7 @@ export class SummaryGenerator {
 
       const summaryText = await retry(() => this.generateSummaryText(userMessage, feedback), {
         maxRetries: RETRY_CONFIG.SUMMARY_MAX_RETRIES,
+        shouldRetry: isRetryableApiError,
         onRetry: (error, retryAttempt) => {
           logger.warn('サマリー生成をリトライ（APIエラー）', {
             attempt,

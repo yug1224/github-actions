@@ -40,7 +40,7 @@ Link Insight Notifier は、任意 URL のコンテンツを要約し、Bluesky 
 | `src/extractReadableContent.ts` | 通常 Web ページの本文抽出 |
 | `src/createSummary.ts` | 本文テキストから Gemini で要約生成 |
 | `src/createYouTubeSummary.ts` | YouTube URL から要約生成 |
-| `src/createPDF.ts` | Speaker Deck 等から PDF 生成（Puppeteer） |
+| `src/createPDF.ts` | Speaker Deck 等から PDF 生成（Playwright） |
 | `src/createPDFSummary.ts` | PDF から Gemini で要約生成 |
 | `src/geminiSummaryClient.ts` | `@google/genai` による共通要約生成・ルールベース検証 |
 | `src/createBlueskyProps.ts` | Bluesky 投稿用テキスト・カード構築 |
@@ -61,5 +61,5 @@ Link Insight Notifier は、任意 URL のコンテンツを要約し、Bluesky 
 
 - Bluesky: `@atproto/api`（`AtpAgent`）
 - 要約: Google Gemini API（`@google/genai`）
-- PDF 生成: Puppeteer（`CHROME_PATH` または channel `chrome`）
+- PDF 生成: Playwright（`playwright-core` の管理 Chromium）
 - 本文抽出: `@mozilla/readability` + `jsdom`

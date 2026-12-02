@@ -8,6 +8,7 @@
 export type SummaryContentType = 'repository' | 'article' | 'pdf' | 'youtube';
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-flash-lite-latest';
+export const DEFAULT_GEMINI_API_VERSION = 'v1beta';
 
 export const SUMMARY_RULES = {
   MAX_LENGTH: 130,

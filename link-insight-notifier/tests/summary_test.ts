@@ -95,3 +95,43 @@ test('generateValidatedSummary - 2回目以降が空応答なら直前の要約�
   expect(attempt).toBe(2);
   expect(result).toBe('句点を含む1行目の要約。');
 });
+
+test('generateValidatedSummary - 404 のような 4xx API エラー時はリトライせず即失敗する', async () => {
+  let calls = 0;
+  const client: SummaryGenerationClient = {
+    async generateText() {
+      calls++;
+      throw Object.assign(new Error('models/gemini-flash-lite-latest is not found'), { status: 404 });
+    },
+  };
+
+  await expect(
+    generateValidatedSummary({
+      contentType: 'article',
+      contents: [{ role: 'user', parts: [{ text: 'テスト' }] }],
+      client,
+    }),
+  ).rejects.toThrow('not found');
+  expect(calls).toBe(1);
+});
+
+test('generateValidatedSummary - 429 エラー時はリトライして成功できる', async () => {
+  let calls = 0;
+  const client: SummaryGenerationClient = {
+    async generateText() {
+      calls++;
+      if (calls === 1) {
+        throw Object.assign(new Error('rate limit'), { status: 429 });
+      }
+      return 'TypeScript の型推論を高速化する新しいコンパイラ構成の解説記事で、ビルド短縮の仕組みがわかる\n大規模モノレポの CI 改善を考えるときに役立ちそう';
+    },
+  };
+
+  const result = await generateValidatedSummary({
+    contentType: 'article',
+    contents: [{ role: 'user', parts: [{ text: 'テスト' }] }],
+    client,
+  });
+  expect(calls).toBe(2);
+  expect(result).toContain('TypeScript');
+});

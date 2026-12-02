@@ -8,6 +8,16 @@ export interface RetryOptions {
   shouldRetry?: (error: unknown) => boolean;
 }
 
+export function isRetryableApiError(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    const status = (error as { status: unknown }).status;
+    if (typeof status === 'number' && status >= 400 && status < 500 && status !== 429) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export async function retry<T>(fn: () => Promise<T>, options: RetryOptions): Promise<T> {
   const { maxRetries, onRetry, shouldRetry } = options;
   let lastError: unknown;

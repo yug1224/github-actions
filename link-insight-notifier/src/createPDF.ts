@@ -1,7 +1,7 @@
 import { createWriteStream, writeFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import puppeteer, { type Browser } from 'puppeteer-core';
+import { chromium, type Browser } from 'playwright-core';
 import { abortable } from '@github-actions/shared/abortable';
 
 async function writeResponseBodyToFile(response: Response, path: string): Promise<void> {
@@ -32,8 +32,8 @@ export default async (url: string, path: string) => {
             return;
           }
 
-          browser = await puppeteer.launch(
-            process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+          browser = await chromium.launch(
+            process.env.CI === 'true' ? { args: ['--no-sandbox', '--disable-setuid-sandbox'] } : {},
           );
           const page = await browser.newPage();
           page.setDefaultNavigationTimeout(1000 * 60 * 3);
